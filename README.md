@@ -8,7 +8,17 @@ A Windows desktop app that opens [taketaketake.com](https://taketaketake.com/) i
 
 > **Disclaimer:** this is an unofficial, personal project. I am not affiliated with the TakeTakeTake team in any way. The website, name, brand, icon and all content belong to their respective owners, and all rights are theirs. This app is only a browser that opens the official [taketaketake.com](https://taketaketake.com/) website, without copying, modifying or redistributing any of its content.
 
-## Requirements
+## Download
+
+Download the latest version here: **[taketaketake.exe](https://github.com/rillis/taketaketake-rust/releases/latest/download/taketaketake.exe)**
+
+You can also find every version on the [Releases page](https://github.com/rillis/taketaketake-rust/releases/latest): open the latest release and, under **Assets**, click `taketaketake.exe`.
+
+There is nothing to install: put the file anywhere (Desktop, Documents, a USB drive) and double-click it to open. It needs Windows 10 or 11 with WebView2, which already comes with Windows 11.
+
+## Building from source
+
+### Requirements
 
 - Windows 10/11 with WebView2 (already included in Windows 11).
 - Visual Studio Build Tools with the "Desktop development with C++" workload:
@@ -29,13 +39,13 @@ A Windows desktop app that opens [taketaketake.com](https://taketaketake.com/) i
   cargo install tauri-cli --version "^2" --locked
   ```
 
-## Run in development
+### Run in development
 
 ```powershell
 cargo tauri dev
 ```
 
-## Build the executable
+### Build the executable
 
 ```powershell
 cargo tauri build
