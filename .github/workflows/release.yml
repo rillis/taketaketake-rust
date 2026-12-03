@@ -1,0 +1,70 @@
+name: Release
+
+# Runs when a version tag is pushed, e.g. `git tag v0.1.0` + `git push origin v0.1.0`.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write      # create the release and upload files
+  id-token: write      # sign the build attestation
+  attestations: write  # store the build attestation
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build
+        run: cargo tauri build
+
+      - name: SHA-256 checksum
+        shell: pwsh
+        run: |
+          $exe = "target/release/taketaketake.exe"
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("$exe.sha256", "$hash  taketaketake.exe`n")
+          "SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build attestation
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: target/release/taketaketake.exe
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $notes = @"
+          Portable Windows executable. Download ``taketaketake.exe`` below and double-click it, nothing to install.
+
+          **SHA-256:** ``$($env:SHA256.ToUpper())``
+
+          To check the file you downloaded, run in PowerShell and compare with the value above:
+
+          ``````powershell
+          Get-FileHash .\taketaketake.exe
+          ``````
+
+          This file was built by GitHub Actions from commit ${{ github.sha }}. With the GitHub CLI you can confirm it:
+
+          ``````powershell
+          gh attestation verify .\taketaketake.exe --repo ${{ github.repository }}
+          ``````
+          "@
+          gh release create $env:TAG `
+            target/release/taketaketake.exe `
+            target/release/taketaketake.exe.sha256 `
+            --title "TakeTakeTake $env:TAG" `
+            --notes $notes
