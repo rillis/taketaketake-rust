@@ -69,18 +69,6 @@ cargo tauri build
 
 The executable is written to `target\release\taketaketake.exe`. Copy that file anywhere and run it.
 
-## Releasing a new version
-
-1. Update `version` in `Cargo.toml` and `tauri.conf.json`, commit and push.
-2. Create and push a tag starting with `v`:
-
-   ```powershell
-   git tag v1.2
-   git push origin v1.2
-   ```
-
-The [release workflow](.github/workflows/release.yml) then builds the executable, generates the checksum and the attestation, and publishes a new GitHub release with `taketaketake.exe` and `taketaketake.exe.sha256` attached. Regular pushes without a tag do not trigger it.
-
 ## Project layout
 
 | File | Purpose |
@@ -89,11 +77,3 @@ The [release workflow](.github/workflows/release.yml) then builds the executable
 | `tauri.conf.json` | App name, identifier (sets the data folder) and icons |
 | `icons/` | Icons generated with `cargo tauri icon <image.png>` |
 | `.github/workflows/release.yml` | Builds and publishes a release when a `v*` tag is pushed |
-
-## Changing the icon
-
-```powershell
-cargo tauri icon path\to\image.png
-```
-
-Use a square PNG, ideally 512×512 or larger.
